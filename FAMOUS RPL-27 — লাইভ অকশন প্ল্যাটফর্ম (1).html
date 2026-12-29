@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="bn" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAMOUS RPL-27 — লাইভ অকশন প্ল্যাটফর্ম</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Hind Siliguri"', '"Inter"', 'sans-serif'],
+            display: ['"Inter"', '"Hind Siliguri"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background: radial-gradient(circle at 20% 0%, #102a43 0%, #070d18 55%, #05080f 100%);
+      color: #f1f5f9;
+      min-height: 100vh;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .chroma-bg {
+      background: #00b140 !important;
+      background-image: none !important;
+    }
+    @keyframes paddlePop {
+      0% { transform: translateY(28px) scale(0.86) rotate(-2deg); opacity: 0; }
+      60% { transform: translateY(-6px) scale(1.03) rotate(1deg); opacity: 1; }
+      100% { transform: translateY(0) scale(1) rotate(0); opacity: 1; }
+    }
+    .animate-paddle {
+      animation: paddlePop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes stampDrop {
+      0% { transform: scale(2.4) rotate(-14deg); opacity: 0; }
+      70% { transform: scale(0.95) rotate(-5deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-4deg); opacity: 1; }
+    }
+    .animate-stamp {
+      animation: stampDrop 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- ==================== TOP NAVIGATION ==================== -->
+  <header class="sticky top-0 z-40 glass border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div id="navTourneyLogo" class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-amber-500 p-0.5 flex items-center justify-center shrink-0 overflow-hidden shadow-lg shadow-emerald-950/50">
+          <div class="w-full h-full rounded-[10px] bg-slate-950 flex items-center justify-center text-lg">🏆</div>
+        </div>
+        <div class="leading-tight">
+          <div id="navTourneyName" class="font-display font-black text-base sm:text-lg tracking-wide text-white flex items-center gap-1.5">
+            FAMOUS <span class="text-emerald-400">RPL-27</span>
+          </div>
+          <div id="navTourneyMeta" class="text-[11px] text-slate-400 font-medium">৮ দল • ২০০ বাজেট • ১০০ খেলোয়াড়</div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <nav class="flex items-center gap-1 overflow-x-auto max-w-full py-0.5" id="mainTabs">
+        <button data-tab="live" class="tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20">📺 Live Stage</button>
+        <button data-tab="bidder" class="tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-300 hover:bg-slate-800">📱 মোবাইল বিড</button>
+        <button data-tab="admin" class="tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-300 hover:bg-slate-800">⚙️ Admin</button>
+        <button data-tab="teams" class="tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-300 hover:bg-slate-800">🛡️ দল ও স্কোয়াড</button>
+        <button data-tab="players" class="tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-300 hover:bg-slate-800">⚽ খেলোয়াড়</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toastContainer" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-3 sm:px-0"></div>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+    <!-- ==================== TAB 1: LIVE STAGE ==================== -->
+    <section id="tab-live" class="tab-panel space-y-4">
+      <!-- Stage Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500/15 border border-rose-500/40 text-rose-300 font-bold">
+            <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span> LIVE AUCTION
+          </span>
+          <span id="liveStatsSummary" class="text-slate-300 font-medium">বিক্রি: 0 | বাকি: 100</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="toggleSpeakerBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 transition">🔊 স্পিকার: চালু</button>
+          <button id="openFbLiveBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600/25 hover:bg-blue-600/40 border border-blue-500/50 text-blue-200 transition">📘 Facebook Live</button>
+          <button id="toggleChromaBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 transition">🟩 Chroma Green</button>
+          <button id="fullscreenStageBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white transition">⛶ Fullscreen</button>
+        </div>
+      </div>
+
+      <!-- Broadcast Canvas -->
+      <div id="broadcastStage" class="relative rounded-3xl overflow-hidden border border-slate-700/80 bg-gradient-to-br from-slate-900 via-[#0b192c] to-slate-950 p-4 sm:p-8 min-h-[460px] flex flex-col justify-between shadow-2xl">
+        <!-- Top Stage Header -->
+        <div class="flex items-center justify-between gap-4 border-b border-white/10 pb-3">
+          <div class="flex items-center gap-3">
+            <div id="stageTourneyLogo" class="w-12 h-12 rounded-2xl bg-slate-950/90 border border-amber-400/40 flex items-center justify-center overflow-hidden text-2xl shrink-0">🏆</div>
+            <div>
+              <div id="stageTourneyName" class="font-display font-black text-lg sm:text-2xl tracking-wide text-white">FAMOUS RPL-27</div>
+              <div id="stageTourneySub" class="text-xs text-amber-300 font-semibold">অফিসিয়াল লাইভ প্লেয়ার অকশন</div>
+            </div>
+          </div>
+          <div class="text-right hidden sm:block">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">সর্বোচ্চ বিড ধাপ</div>
+            <div id="stageMinIncLabel" class="text-sm font-extrabold text-emerald-400">ভিত্তি থেকে +5 মিনিমাম</div>
+          </div>
+        </div>
+
+        <!-- Center Active Lot -->
+        <div id="liveCenterLot" class="my-6 flex items-center justify-center flex-1"></div>
+
+        <!-- Animated Bid Paddle / Plaque (বিটের প্লাগ) -->
+        <div id="livePaddleWrap" class="hidden mb-4 flex justify-center">
+          <div class="animate-paddle glass border-2 border-amber-400/80 rounded-2xl px-5 py-3.5 shadow-2xl shadow-amber-500/20 flex flex-wrap items-center gap-4 max-w-2xl w-full justify-between">
+            <div class="flex items-center gap-3.5">
+              <div id="livePaddleLogo" class="w-14 h-14 rounded-2xl bg-slate-950 border border-amber-400/60 overflow-hidden flex items-center justify-center shrink-0"></div>
+              <div>
+                <div class="text-[11px] uppercase font-bold tracking-wider text-amber-300 flex items-center gap-1.5">
+                  <span>🏓 বিটের প্লাগ উঠেছে</span>
+                  <span id="livePaddleTeamId" class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-200"></span>
+                </div>
+                <div id="livePaddleTeamName" class="text-xl sm:text-2xl font-black text-white"></div>
+                <div id="livePaddleCongrat" class="text-xs sm:text-sm font-bold text-emerald-300 mt-0.5"></div>
+              </div>
+            </div>
+            <div class="text-right ml-auto">
+              <div class="text-[11px] text-slate-400 font-bold">বর্তমান বিড</div>
+              <div id="livePaddleAmount" class="text-3xl sm:text-4xl font-display font-black text-emerald-400 tabular-nums"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Recent Bid Ticker -->
+        <div class="border-t border-white/10 pt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="text-slate-400 font-bold shrink-0">সাম্প্রতিক বিড:</div>
+          <div id="liveBidHistory" class="flex flex-wrap gap-1.5 flex-1"></div>
+        </div>
+
+        <!-- SOLD / UNSOLD Stamp Overlay -->
+        <div id="liveStampOverlay" class="hidden absolute inset-0 z-20 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+          <div class="animate-stamp max-w-md w-full rounded-3xl bg-slate-900 border-4 border-emerald-400 p-6 text-center shadow-2xl">
+            <div id="stampBadgeText" class="inline-block px-5 py-1.5 rounded-full text-2xl sm:text-3xl font-display font-black tracking-widest bg-emerald-500 text-slate-950 mb-3">SOLD!</div>
+            <div id="stampPlayerName" class="text-2xl font-extrabold text-white mb-2"></div>
+            <div id="stampWinnerArea" class="rounded-2xl bg-slate-950/90 border border-slate-700 p-4 space-y-2">
+              <div id="stampWinnerLogo" class="w-16 h-16 mx-auto rounded-2xl overflow-hidden border border-amber-400/50 flex items-center justify-center"></div>
+              <div id="stampWinnerTeam" class="text-xl font-black text-amber-300"></div>
+              <div id="stampWinnerPrice" class="text-3xl font-display font-black text-emerald-400 tabular-nums"></div>
+              <div id="stampWinnerCongrat" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-200 text-xs sm:text-sm font-bold"></div>
+            </div>
+            <button id="closeStampBtn" class="mt-4 px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold">বন্ধ করুন</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: MOBILE BIDDING ==================== -->
+    <section id="tab-bidder" class="tab-panel hidden max-w-xl mx-auto space-y-4">
+      <!-- Login View -->
+      <div id="bidderLoginBox" class="glass rounded-3xl border border-slate-800 p-5 sm:p-7 shadow-xl">
+        <div class="text-center mb-5">
+          <div class="text-3xl mb-1">📱</div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white">দলের মালিক লগইন</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">আপনার দল ও PIN (ডিফল্ট 1001–1008) দিয়ে লগইন করুন</p>
+        </div>
+        <form id="bidderLoginForm" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5">দল নির্বাচন করুন</label>
+            <select id="loginTeamSelect" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-3 text-sm text-white focus:outline-none focus:border-emerald-500"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5">গোপন PIN</label>
+            <input id="loginPinInput" type="password" inputmode="numeric" placeholder="যেমন: 1001" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-3 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <p id="loginErrorText" class="hidden text-xs font-bold text-rose-400"></p>
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm sm:text-base transition shadow-lg shadow-emerald-500/20">লগইন করুন</button>
+        </form>
+      </div>
+
+      <!-- Logged-in Bidder Console -->
+      <div id="bidderConsoleBox" class="hidden space-y-4">
+        <div class="glass rounded-3xl border border-slate-800 p-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="bidderTeamLogo" class="w-12 h-12 rounded-2xl bg-slate-950 border border-slate-700 overflow-hidden flex items-center justify-center shrink-0"></div>
+            <div class="min-w-0">
+              <div id="bidderTeamName" class="font-extrabold text-base sm:text-lg text-white truncate"></div>
+              <div id="bidderTeamMeta" class="text-xs text-slate-400"></div>
+            </div>
+          </div>
+          <button id="bidderLogoutBtn" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-rose-300 shrink-0">লগআউট</button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="glass rounded-2xl p-3 border border-slate-800 text-center">
+            <div class="text-[11px] text-slate-400 font-bold">বাকি বাজেট</div>
+            <div id="bidderBudgetVal" class="text-xl font-display font-black text-emerald-400 tabular-nums">200</div>
+          </div>
+          <div class="glass rounded-2xl p-3 border border-slate-800 text-center">
+            <div class="text-[11px] text-slate-400 font-bold">ক্যাটাগরি A</div>
+            <div id="bidderQuotaA" class="text-lg font-display font-black text-amber-300">0/2</div>
+          </div>
+          <div class="glass rounded-2xl p-3 border border-slate-800 text-center">
+            <div class="text-[11px] text-slate-400 font-bold">ক্যাটাগরি B</div>
+            <div id="bidderQuotaB" class="text-lg font-display font-black text-sky-300">0/2</div>
+          </div>
+          <div class="glass rounded-2xl p-3 border border-slate-800 text-center">
+            <div class="text-[11px] text-slate-400 font-bold">ক্যাটাগরি C</div>
+            <div id="bidderQuotaC" class="text-lg font-display font-black text-purple-300">0/3</div>
+          </div>
+        </div>
+
+        <div id="bidderLotCard" class="glass rounded-3xl border border-slate-700 p-5 text-center space-y-3"></div>
+        <div id="bidderCongratBanner" class="hidden rounded-2xl bg-emerald-500/15 border border-emerald-400/50 p-3 text-center text-sm font-bold text-emerald-200 animate-paddle"></div>
+
+        <div id="bidderActionsWrap" class="space-y-2.5">
+          <button id="bidMinBtn" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black text-lg shadow-xl shadow-emerald-500/25 transition active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed">
+            বিড করুন
+          </button>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="bidPlus10Btn" class="py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed">+10 পয়েন্ট</button>
+            <button id="bidPlus25Btn" class="py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm transition active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed">+25 পয়েন্ট</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ADMIN CONSOLE ==================== -->
+    <section id="tab-admin" class="tab-panel hidden space-y-5">
+      <!-- Admin Lock -->
+      <div id="adminLockBox" class="glass rounded-3xl border border-slate-800 p-6 max-w-md mx-auto text-center space-y-4">
+        <div class="text-3xl">🔒</div>
+        <h2 class="text-xl font-extrabold text-white">Admin Console লক করা</h2>
+        <p class="text-xs text-slate-400">ডিফল্ট Admin PIN: <span class="text-amber-300 font-bold">2727</span></p>
+        <input id="adminPinInput" type="password" inputmode="numeric" placeholder="Admin PIN লিখুন" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-4 py-3 text-center text-white focus:outline-none focus:border-emerald-500" />
+        <p id="adminPinErr" class="hidden text-xs font-bold text-rose-400">ভুল PIN! আবার চেষ্টা করুন।</p>
+        <button id="adminUnlockBtn" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm">আনলক করুন</button>
+      </div>
+
+      <!-- Admin Unlocked Content -->
+      <div id="adminContentBox" class="hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xl font-extrabold text-white">⚙️ Admin কন্ট্রোল প্যানেল</h2>
+          <div class="flex items-center gap-2">
+            <button id="resetAuctionBtn" class="px-3.5 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-bold">↺ অকশন রিসেট</button>
+            <button id="adminLockBtn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">🔒 লক করুন</button>
+          </div>
+        </div>
+
+        <!-- Live Lot Controls -->
+        <div class="glass rounded-3xl border border-slate-800 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs text-slate-400 font-bold">চলমান লট</div>
+              <div id="adminActivePlayerInfo" class="text-lg sm:text-xl font-extrabold text-white">কোনো খেলোয়াড় সিলেক্ট নেই</div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs text-slate-400 font-bold">বর্তমান বিড</div>
+              <div id="adminCurrentBidInfo" class="text-2xl font-display font-black text-emerald-400">0 PTS</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <button id="adminDrawNextBtn" class="py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm">🎲 পরবর্তী খেলোয়াড়</button>
+            <button id="adminUndoBidBtn" class="py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm">↩ Undo বিড</button>
+            <button id="adminSoldBtn" class="py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm">✅ SOLD ঘোষণা</button>
+            <button id="adminUnsoldBtn" class="py-3 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-extrabold text-sm">❌ UNSOLD</button>
+          </div>
+        </div>
+
+        <!-- Tournament Info & A to Z Rules Editor -->
+        <div class="glass rounded-3xl border border-slate-800 p-5 space-y-4">
+          <h3 class="text-base font-extrabold text-white">🏆 টুর্নামেন্টের নাম ও বিবরণ</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1">টুর্নামেন্টের নাম</label>
+              <input id="adminTourneyNameInput" type="text" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1">সাবটাইটেল</label>
+              <input id="adminTourneySubInput" type="text" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button id="saveTourneyInfoBtn" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition">💾 টুর্নামেন্ট তথ্য সেভ করুন</button>
+          </div>
+
+          <!-- A to Z Rules, Budget, Quota & PIN Settings -->
+          <div class="pt-3 border-t border-slate-800 space-y-3">
+            <h4 class="text-sm font-extrabold text-amber-300">⚙️ A to Z অকশন রুলস, বাজেট, কোটা ও PIN সেটিংস</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+              <div>
+                <label class="block text-slate-400 font-bold mb-1">দলের বাজেট (PTS)</label>
+                <input id="cfgBudget" type="number" min="10" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-slate-400 font-bold mb-1">মিনিমাম বিড ধাপ (+)</label>
+                <input id="cfgMinInc" type="number" min="1" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-slate-400 font-bold mb-1">Admin PIN</label>
+                <input id="cfgAdminPin" type="text" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-white focus:outline-none focus:border-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-slate-400 font-bold mb-1">Cat A কোটা / বেস</label>
+                <div class="flex gap-1">
+                  <input id="cfgQuotaA" type="number" min="0" class="w-1/2 rounded-xl bg-slate-950 border border-slate-700 px-2 py-2 text-white" title="Cat A কোটা" />
+                  <input id="cfgBaseA" type="number" min="1" class="w-1/2 rounded-xl bg-slate-950 border border-slate-700 px-2 py-2 text-amber-300" title="Cat A বেস" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-slate-400 font-bold mb-1">Cat B কোটা / বেস</label>
+                <div class="flex gap-1">
+                  <input id="cfgQuotaB" type="number" min="0" class="w-1/2 rounded-xl bg-slate-950 border border-slate-700 px-2 py-2 text-white" title="Cat B কোটা" />
+                  <input id="cfgBaseB" type="number" min="1" class="w-1/2 rounded-xl bg-slate-950 border border-slate-700 px-2 py-2 text-sky-300" title="Cat B বেস" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-slate-400 font-bold mb-1">Cat C কোটা / বেস</label>
+                <div class="flex gap-1">
+                  <input id="cfgQuotaC" type="number" min="0" class="w-1/2 rounded-xl bg-slate-950 border border-slate-700 px-2 py-2 text-white" title="Cat C কোটা" />
+                  <input id="cfgBaseC" type="number" min="1" class="w-1/2 rounded-xl bg-slate-950 border border-slate-700 px-2 py-2 text-purple-300" title="Cat C বেস" />
+                </div>
+              </div>
+              <div class="col-span-2 flex items-end gap-2">
+                <button id="saveRulesBtn" class="flex-1 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition">💾 রুলস সেভ করুন</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button id="exportDataBtn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 text-xs font-bold">⬇️ ব্যাকআপ ডাউনলোড (JSON)</button>
+              <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 text-xs font-bold">
+                ⬆️ ব্যাকআপ রিস্টোর (Import) <input id="importDataInput" type="file" accept=".json" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Tournament Logo Uploader -->
+          <div class="flex flex-wrap items-center gap-3 p-3 rounded-2xl bg-slate-900/80 border border-slate-800">
+            <div id="adminTourneyLogoPreview" class="w-12 h-12 rounded-xl bg-slate-950 border border-slate-700 flex items-center justify-center overflow-hidden text-xl">🏆</div>
+            <div class="flex-1 min-w-[160px]">
+              <div class="text-sm font-bold text-white">টুর্নামেন্ট লোগো</div>
+              <div class="text-xs text-slate-400">স্বয়ংক্রিয়ভাবে ২৫৬ পিক্সেলে কম্প্রেস হয়ে সেভ হবে</div>
+            </div>
+            <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-emerald-300 border border-slate-700">
+              আপলোড <input id="tourneyLogoUpload" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Dynamic Team Management & Logo Uploaders -->
+        <div class="glass rounded-3xl border border-slate-800 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-extrabold text-white">🛡️ দল পরিচালনা ও লোগো আপলোড (<span id="adminTeamCount">8</span> দল)</h3>
+            <button id="addTeamBtn" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition">+ নতুন দল যোগ করুন</button>
+          </div>
+          <div id="adminTeamLogosGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: TEAMS / SQUADS ==================== -->
+    <section id="tab-teams" class="tab-panel hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-xl font-extrabold text-white">🛡️ <span id="teamsTabCount">8</span>টি দল ও স্কোয়াড</h2>
+        <div id="teamsRuleSummary" class="text-xs text-slate-400 font-bold">বাজেট: 200 | কোটা: A:2, B:2, C:3 (মোট 7)</div>
+      </div>
+      <div id="teamsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- ==================== TAB 5: PLAYER MANAGEMENT ==================== -->
+    <section id="tab-players" class="tab-panel hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-xl font-extrabold text-white">⚽ খেলোয়াড় তালিকা (<span id="playerCountLabel">100</span>)</h2>
+        <button id="openAddPlayerBtn" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition">+ নতুন খেলোয়াড়</button>
+      </div>
+
+      <!-- Search & Filters -->
+      <div class="glass rounded-2xl border border-slate-800 p-3 grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+        <input id="playerSearchInput" type="text" placeholder="নাম দিয়ে খুঁজুন..." class="rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+        <select id="playerFilterCat" class="rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+          <option value="ALL">সব ক্যাটাগরি</option>
+          <option value="A">Category A</option>
+          <option value="B">Category B</option>
+          <option value="C">Category C</option>
+        </select>
+        <select id="playerFilterRole" class="rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+          <option value="ALL">সব পজিশন</option>
+          <option value="Goalkeeper">Goalkeeper</option>
+          <option value="Defender">Defender</option>
+          <option value="Midfielder">Midfielder</option>
+          <option value="Forward">Forward</option>
+        </select>
+        <select id="playerFilterStatus" class="rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+          <option value="ALL">সব স্ট্যাটাস</option>
+          <option value="available">Available</option>
+          <option value="sold">Sold</option>
+          <option value="unsold">Unsold</option>
+        </select>
+      </div>
+
+      <!-- Table -->
+      <div class="glass rounded-3xl border border-slate-800 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-slate-900/90 text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="px-4 py-3 font-bold">খেলোয়াড়</th>
+                <th class="px-3 py-3 font-bold">ক্যাটাগরি</th>
+                <th class="px-3 py-3 font-bold">পজিশন</th>
+                <th class="px-3 py-3 font-bold">ভিত্তি মূল্য</th>
+                <th class="px-3 py-3 font-bold">স্ট্যাটাস</th>
+                <th class="px-4 py-3 font-bold text-right">অ্যাকশন</th>
+              </tr>
+            </thead>
+            <tbody id="playersTableBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FACEBOOK LIVE MODAL ==================== -->
+  <div id="fbLiveModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md glass rounded-3xl border border-blue-500/40 p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-white flex items-center gap-2">📘 Facebook Live সেটআপ</h3>
+        <button id="closeFbModalBtn" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+      </div>
+      <div class="space-y-3 text-xs sm:text-sm text-slate-300">
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-1">Facebook Live ভিডিও URL</label>
+          <input id="fbLiveUrlInput" type="url" placeholder="https://www.facebook.com/..." class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
+        </div>
+        <div class="rounded-2xl bg-blue-500/10 border border-blue-500/30 p-3 space-y-1 text-xs leading-relaxed">
+          <div class="font-bold text-blue-300">💡 OBS / Facebook Live টিপস (16:9 Broadcast View):</div>
+          <p>1. <b>Fullscreen</b> ও <b>Chroma Green</b> চালু করে OBS Studio-তে Window Capture হিসেবে এই ট্যাবটি নিন।</p>
+          <p>2. Background সরাতে OBS-এ <b>Chroma Key</b> ফিল্টার ব্যবহার করুন।</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="saveFbLiveUrlBtn" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold">URL সেভ করুন</button>
+        <button id="openFbExternalBtn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">লিংক খুলুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PLAYER ADD / EDIT MODAL ==================== -->
+  <div id="playerModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md glass rounded-3xl border border-slate-700 p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="playerModalTitle" class="text-lg font-extrabold text-white">নতুন খেলোয়াড় যোগ করুন</h3>
+        <button id="closePlayerModalBtn" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+      </div>
+      <form id="playerForm" class="space-y-3">
+        <input id="editPlayerId" type="hidden" />
+        <input id="inputPlayerPhotoData" type="hidden" />
+        <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-slate-900/80 border border-slate-800">
+          <div id="playerPhotoPreview" class="w-16 h-16 rounded-2xl bg-slate-950 border border-slate-700 flex items-center justify-center text-3xl overflow-hidden shrink-0">👤</div>
+          <div class="flex-1 min-w-0 space-y-1.5">
+            <div class="text-xs font-bold text-slate-200">খেলোয়াড়ের ছবি</div>
+            <div class="flex flex-wrap gap-2">
+              <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-emerald-300 border border-slate-700">
+                📷 ছবি আপলোড <input id="inputPlayerPhoto" type="file" accept="image/*" class="hidden" />
+              </label>
+              <button type="button" id="removePlayerPhotoBtn" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-bold">মুছুন</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">খেলোয়াড়ের নাম</label>
+          <input id="inputPlayerName" type="text" required placeholder="যেমন: তামিম আহমেদ" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">ক্যাটাগরি</label>
+            <select id="inputPlayerCat" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+              <option value="A">Category A</option>
+              <option value="B">Category B</option>
+              <option value="C">Category C</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">পজিশন</label>
+            <select id="inputPlayerRole" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+              <option value="Goalkeeper">Goalkeeper</option>
+              <option value="Defender">Defender</option>
+              <option value="Midfielder">Midfielder</option>
+              <option value="Forward">Forward</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">ভিত্তি মূল্য (Base Point)</label>
+          <input id="inputPlayerBase" type="number" min="1" required class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelPlayerModalBtn" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">বাতিল</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">সংরক্ষণ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== SCRIPT ==================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'famous_rpl27_state_v4';
+      const CHANNEL_NAME = 'famous_rpl27_sync_v4';
+      let BUDGET = 200;
+      let MIN_INC = 5;
+      let QUOTA = { A: 2, B: 2, C: 3 };
+      let BASE_BY_CAT = { A: 40, B: 25, C: 15 };
+
+      const DEFAULT_TEAMS = [
+        { id: 'T01', pin: '1001', name: 'ভিক্টোরিয়া এফসি', color: '#10b981', logo: '' },
+        { id: 'T02', pin: '1002', name: 'কলেজিয়ান এফসি', color: '#3b82f6', logo: '' },
+        { id: 'T03', pin: '1003', name: 'সবুজ বাঙলা এফসি', color: '#22c55e', logo: '' },
+        { id: 'T04', pin: '1004', name: 'পাওয়ার হাউস এফসি', color: '#ef4444', logo: '' },
+        { id: 'T05', pin: '1005', name: 'ব্ল্যাক টাইগার এফসি', color: '#a855f7', logo: '' },
+        { id: 'T06', pin: '1006', name: 'আর.পি প্লাটুন এফসি', color: '#f59e0b', logo: '' },
+        { id: 'T07', pin: '1007', name: 'বেঙ্গল কিংস এফসি', color: '#f97316', logo: '' },
+        { id: 'T08', pin: '1008', name: 'ফ্রেন্ডস ইউনিয়ন এফসি', color: '#06b6d4', logo: '' }
+      ];
+
+      function generatePlayers() {
+        const firstNames = ['আরিফ', 'রাকিব', 'সাকিব', 'তানভীর', 'নাহিদ', 'মেহেদী', 'ইমরান', 'ফাহিম', 'জাহিদ', 'শামীম', 'সুমন', 'রাশেদ', 'সোহেল', 'মাহবুব', 'কামরুল', 'আশিক', 'ইমন', 'সাগর', 'হৃদয়', 'রিফাত'];
+        const lastNames = ['হোসেন', 'আহমেদ', 'ইসলাম', 'মাহমুদ', 'খান', 'উদ্দিন', 'চৌধুরী', 'মিয়া', 'সরকার', 'আলম'];
+        const roles = ['Goalkeeper', 'Defender', 'Midfielder', 'Forward'];
+        const list = [];
+        for (let i = 1; i <= 100; i++) {
+          const cat = i <= 24 ? 'A' : (i <= 56 ? 'B' : 'C');
+          const role = roles[(i - 1) % roles.length];
+          const fname = firstNames[(i - 1) % firstNames.length];
+          const lname = lastNames[Math.floor((i - 1) / 10) % lastNames.length];
+          list.push({
+            id: `P${String(i).padStart(3, '0')}`,
+            name: `${fname} ${lname}`,
+            category: cat,
+            role,
+            basePrice: BASE_BY_CAT[cat],
+            photo: '',
+            status: 'available',
+            soldTo: null,
+            soldPrice: 0
+          });
+        }
+        return list;
+      }
+
+      function makeInitialState() {
+        return {
+          adminPin: '2727',
+          tournamentName: 'FAMOUS RPL-27',
+          tournamentSubtitle: 'অফিসিয়াল লাইভ প্লেয়ার অকশন',
+          tournamentLogo: '',
+          fbLiveUrl: '',
+          config: {
+            budget: 200,
+            minInc: 5,
+            quota: { A: 2, B: 2, C: 3 },
+            baseByCat: { A: 40, B: 25, C: 15 }
+          },
+          teams: JSON.parse(JSON.stringify(DEFAULT_TEAMS)),
+          players: generatePlayers(),
+          live: {
+            playerId: null,
+            status: 'idle',
+            currentBid: 0,
+            leaderId: null,
+            history: []
+          }
+        };
+      }
+
+      function syncConfigFromState() {
+        if (!state.config) {
+          state.config = { budget: 200, minInc: 5, quota: { A: 2, B: 2, C: 3 }, baseByCat: { A: 40, B: 25, C: 15 } };
+        }
+        BUDGET = Number(state.config.budget) || 200;
+        MIN_INC = Number(state.config.minInc) || 5;
+        QUOTA = {
+          A: Number(state.config.quota?.A ?? 2),
+          B: Number(state.config.quota?.B ?? 2),
+          C: Number(state.config.quota?.C ?? 3)
+        };
+        BASE_BY_CAT = {
+          A: Number(state.config.baseByCat?.A ?? 40),
+          B: Number(state.config.baseByCat?.B ?? 25),
+          C: Number(state.config.baseByCat?.C ?? 15)
+        };
+      }
+
+      let state = loadState();
+      syncConfigFromState();
+      let speakerOn = true;
+      let loggedInTeamId = null;
+      let adminUnlocked = false;
+      let bc = null;
+
+      try {
+        bc = new BroadcastChannel(CHANNEL_NAME);
+        bc.onmessage = (ev) => {
+          if (ev.data && ev.data.type === 'SYNC') {
+            state = ev.data.state;
+            syncConfigFromState();
+            renderAll();
+          }
+        };
+      } catch (_) {}
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.teams) && Array.isArray(parsed.players)) return parsed;
+          }
+        } catch (_) {}
+        return makeInitialState();
+      }
+
+      function saveState(broadcast = true) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          toast('ব্রাউজার স্টোরেজ পূর্ণ! লোগো ছোট করুন বা ব্যাকআপ নিন।', 'error');
+        }
+        if (broadcast && bc) {
+          try { bc.postMessage({ type: 'SYNC', state }); } catch (_) {}
+        }
+        renderAll();
+      }
+
+      // Speech / Speaker Helper
+      function speakBn(text) {
+        if (!speakerOn || typeof window.speechSynthesis === 'undefined') return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'bn-BD';
+          utter.rate = 0.98;
+          window.speechSynthesis.speak(utter);
+        } catch (_) {}
+      }
+
+      // Image Compression to max 256px
+      function compressImageToDataUrl(file, cb) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 256;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            cb(canvas.toDataURL('image/jpeg', 0.78));
+          };
+          img.onerror = () => cb(reader.result);
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // Helpers
+      const getTeam = (id) => state.teams.find(t => t.id === id) || null;
+      const getPlayer = (id) => state.players.find(p => p.id === id) || null;
+      const getTeamPlayers = (teamId) => state.players.filter(p => p.status === 'sold' && p.soldTo === teamId);
+      const getTeamSpent = (teamId) => getTeamPlayers(teamId).reduce((s, p) => s + Number(p.soldPrice || 0), 0);
+      const getTeamRemaining = (teamId) => BUDGET - getTeamSpent(teamId);
+      const getTeamQuota = (teamId) => {
+        const list = getTeamPlayers(teamId);
+        return {
+          A: list.filter(p => p.category === 'A').length,
+          B: list.filter(p => p.category === 'B').length,
+          C: list.filter(p => p.category === 'C').length,
+          total: list.length
+        };
+      };
+
+      function catBadgeClass(cat) {
+        if (cat === 'A') return 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+        if (cat === 'B') return 'bg-sky-500/20 text-sky-300 border-sky-500/40';
+        return 'bg-purple-500/20 text-purple-300 border-purple-500/40';
+      }
+
+      function logoHtml(team, sizeClass = 'w-10 h-10') {
+        if (team && team.logo) {
+          return `<img src="${team.logo}" alt="${team.name}" class="${sizeClass} object-cover rounded-xl" />`;
+        }
+        const bg = team ? team.color : '#334155';
+        const initials = team ? team.id : '?';
+        return `<div class="${sizeClass} rounded-xl flex items-center justify-center font-display font-black text-white text-xs" style="background:${bg}">${initials}</div>`;
+      }
+
+      function playerPhotoHtml(player, sizeClass = 'w-10 h-10', textClass = 'text-xl') {
+        if (player && player.photo) {
+          return `<img src="${player.photo}" alt="${player.name}" class="${sizeClass} object-cover rounded-xl" />`;
+        }
+        return `<div class="${sizeClass} rounded-xl bg-slate-950 border border-slate-700 flex items-center justify-center ${textClass}">👤</div>`;
+      }
+
+      function toast(msg, type = 'info') {
+        const wrap = document.getElementById('toastContainer');
+        if (!wrap) return;
+        const el = document.createElement('div');
+        const colors = {
+          success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200',
+          error: 'bg-rose-950/95 border-rose-500/60 text-rose-200',
+          info: 'bg-slate-900/95 border-amber-400/50 text-amber-100'
+        };
+        el.className = `pointer-events-auto rounded-2xl border px-4 py-3 text-xs sm:text-sm font-bold shadow-2xl ${colors[type] || colors.info}`;
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => el.remove(), 3500);
+      }
+
+      // ==================== CORE AUCTION LOGIC ====================
+      function startLot(playerId) {
+        const p = getPlayer(playerId);
+        if (!p) return;
+        state.live = {
+          playerId: p.id,
+          status: 'bidding',
+          currentBid: 0,
+          leaderId: null,
+          history: []
+        };
+        saveState();
+        toast(`${p.name} (ভিত্তি: ${p.basePrice}) এখন লাইভ স্টেজে!`, 'info');
+        speakBn(`পরবর্তী খেলোয়াড় ${p.name}, ক্যাটাগরি ${p.category}, ভিত্তি মূল্য ${p.basePrice} পয়েন্ট।`);
+      }
+
+      function placeBid(teamId, amount) {
+        const p = getPlayer(state.live.playerId);
+        const t = getTeam(teamId);
+        if (!p || !t || state.live.status !== 'bidding') {
+          toast('এখন কোনো সক্রিয় বিড চলছে না।', 'error');
+          return;
+        }
+        const minNext = state.live.leaderId ? state.live.currentBid + MIN_INC : p.basePrice;
+        if (amount < minNext) {
+          toast(`সর্বনিম্ন বিড হতে হবে ${minNext} পয়েন্ট।`, 'error');
+          return;
+        }
+        const q = getTeamQuota(teamId);
+        if (q[p.category] >= QUOTA[p.category]) {
+          toast(`${t.name}-এর Category ${p.category} কোটা (${QUOTA[p.category]}) পূর্ণ!`, 'error');
+          return;
+        }
+        const rem = getTeamRemaining(teamId);
+        if (amount > rem) {
+          toast(`${t.name}-এর বাকি বাজেট মাত্র ${rem} পয়েন্ট!`, 'error');
+          return;
+        }
+        state.live.currentBid = amount;
+        state.live.leaderId = teamId;
+        state.live.history.push({ teamId, amount, ts: Date.now() });
+        saveState();
+        toast(`🎉 ${t.name}-এর পক্ষ থেকে অভিনন্দন! (${amount} PTS)`, 'success');
+        speakBn(`${t.name} বিড করেছে ${amount} পয়েন্ট।`);
+      }
+
+      function undoLastBid() {
+        if (!state.live.history.length) return;
+        state.live.history.pop();
+        if (state.live.history.length) {
+          const last = state.live.history[state.live.history.length - 1];
+          state.live.currentBid = last.amount;
+          state.live.leaderId = last.teamId;
+        } else {
+          state.live.currentBid = 0;
+          state.live.leaderId = null;
+        }
+        saveState();
+        toast('শেষ বিডটি বাতিল (Undo) করা হয়েছে।', 'info');
+      }
+
+      function markSold() {
+        const p = getPlayer(state.live.playerId);
+        const t = getTeam(state.live.leaderId);
+        if (!p || !t || state.live.status !== 'bidding') {
+          toast('বিক্রি করতে অন্তত একটি বিড থাকতে হবে।', 'error');
+          return;
+        }
+        p.status = 'sold';
+        p.soldTo = t.id;
+        p.soldPrice = state.live.currentBid;
+        state.live.status = 'sold';
+        saveState();
+        toast(`SOLD! ${p.name} → ${t.name} (${p.soldPrice} PTS)`, 'success');
+        speakBn(`সোল্ড! ${p.name} বিক্রি হয়েছে ${t.name} দলে, ${p.soldPrice} পয়েন্টে।`);
+      }
+
+      function markUnsold() {
+        const p = getPlayer(state.live.playerId);
+        if (!p) return;
+        p.status = 'unsold';
+        p.soldTo = null;
+        p.soldPrice = 0;
+        state.live.status = 'unsold';
+        saveState();
+        toast(`${p.name} — UNSOLD`, 'info');
+        speakBn(`${p.name} আনসোল্ড।`);
+      }
+
+      // ==================== RENDERING ====================
+      function renderTourneyBranding() {
+        const name = state.tournamentName || 'FAMOUS RPL-27';
+        const sub = state.tournamentSubtitle || 'অফিসিয়াল লাইভ প্লেয়ার অকশন';
+        const navName = document.getElementById('navTourneyName');
+        if (navName) navName.textContent = name;
+        const navMeta = document.getElementById('navTourneyMeta');
+        if (navMeta) navMeta.textContent = `${state.teams.length} দল • ${BUDGET} বাজেট • ${state.players.length} খেলোয়াড়`;
+        const stageName = document.getElementById('stageTourneyName');
+        if (stageName) stageName.textContent = name;
+        const stageSub = document.getElementById('stageTourneySub');
+        if (stageSub) stageSub.textContent = sub;
+        const incLabel = document.getElementById('stageMinIncLabel');
+        if (incLabel) incLabel.textContent = `ভিত্তি থেকে +${MIN_INC} মিনিমাম`;
+
+        const logoMarkup = state.tournamentLogo
+          ? `<img src="${state.tournamentLogo}" alt="${name}" class="w-full h-full object-cover" />`
+          : `<span class="text-xl">🏆</span>`;
+        ['navTourneyLogo', 'stageTourneyLogo', 'adminTourneyLogoPreview'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = logoMarkup;
+        });
+      }
+
+      function renderLiveStage() {
+        const soldCount = state.players.filter(p => p.status === 'sold').length;
+        const availCount = state.players.filter(p => p.status === 'available').length;
+        const summary = document.getElementById('liveStatsSummary');
+        if (summary) summary.textContent = `বিক্রি: ${soldCount} | বাকি: ${availCount}`;
+
+        const p = getPlayer(state.live.playerId);
+        const leader = getTeam(state.live.leaderId);
+        const center = document.getElementById('liveCenterLot');
+
+        if (center) {
+          if (!p) {
+            center.innerHTML = `<div class="text-center space-y-2 py-8">
+              <div class="text-5xl">⚽</div>
+              <div class="text-2xl sm:text-3xl font-black text-white">পরবর্তী খেলোয়াড়ের অপেক্ষা</div>
+              <div class="text-sm text-slate-400">Admin ট্যাব থেকে খেলোয়াড় সিলেক্ট করলে এখানে লাইভ দেখাবে</div>
+            </div>`;
+          } else {
+            const displayBid = state.live.leaderId ? state.live.currentBid : p.basePrice;
+            center.innerHTML = `<div class="w-full max-w-3xl glass rounded-3xl border-2 border-emerald-500/40 p-5 sm:p-8 flex flex-col sm:flex-row items-center gap-6 shadow-2xl">
+              <div class="w-28 h-28 sm:w-36 sm:h-36 rounded-3xl overflow-hidden border border-slate-700 shrink-0">${playerPhotoHtml(p, 'w-full h-full', 'text-5xl sm:text-6xl')}</div>
+              <div class="flex-1 text-center sm:text-left space-y-2 min-w-0">
+                <div class="flex flex-wrap justify-center sm:justify-start gap-2">
+                  <span class="px-3 py-0.5 rounded-full text-xs font-black border ${catBadgeClass(p.category)}">Category ${p.category}</span>
+                  <span class="px-3 py-0.5 rounded-full text-xs font-bold bg-slate-800 text-slate-200">${p.role}</span>
+                  <span class="px-3 py-0.5 rounded-full text-xs font-bold bg-slate-900 text-amber-300">ভিত্তি মূল্য: ${p.basePrice} PTS</span>
+                </div>
+                <div class="text-3xl sm:text-5xl font-black text-white truncate">${p.name}</div>
+                <div class="pt-1 flex flex-wrap items-baseline justify-center sm:justify-start gap-4">
+                  <div class="text-4xl sm:text-6xl font-display font-black text-emerald-400 tabular-nums">${displayBid} <span class="text-lg">PTS</span></div>
+                  <div class="text-sm sm:text-base font-bold text-amber-300">${leader ? `লিড: ${leader.name} (${leader.id})` : 'প্রথম বিডের অপেক্ষা'}</div>
+                </div>
+              </div>
+            </div>`;
+          }
+        }
+
+        const paddleWrap = document.getElementById('livePaddleWrap');
+        if (paddleWrap) {
+          if (p && leader && state.live.status === 'bidding') {
+            document.getElementById('livePaddleLogo').innerHTML = logoHtml(leader, 'w-14 h-14');
+            document.getElementById('livePaddleTeamId').textContent = leader.id;
+            document.getElementById('livePaddleTeamName').textContent = leader.name;
+            document.getElementById('livePaddleAmount').textContent = `${state.live.currentBid} PTS`;
+            document.getElementById('livePaddleCongrat').textContent = `🎉 ${leader.name}-এর পক্ষ থেকে অভিনন্দন!`;
+            paddleWrap.classList.remove('hidden');
+          } else {
+            paddleWrap.classList.add('hidden');
+          }
+        }
+
+        const histEl = document.getElementById('liveBidHistory');
+        if (histEl) {
+          const recent = [...state.live.history].slice(-6).reverse();
+          histEl.innerHTML = recent.length
+            ? recent.map(h => {
+                const t = getTeam(h.teamId);
+                return `<span class="px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-slate-200 font-bold">${t ? t.id : h.teamId}: <span class="text-emerald-400">${h.amount}</span></span>`;
+              }).join('')
+            : `<span class="text-slate-500">এখনো কোনো বিড পড়েনি</span>`;
+        }
+
+        const overlay = document.getElementById('liveStampOverlay');
+        if (overlay) {
+          if (p && (state.live.status === 'sold' || state.live.status === 'unsold')) {
+            const isSold = state.live.status === 'sold';
+            document.getElementById('stampBadgeText').textContent = isSold ? 'SOLD!' : 'UNSOLD';
+            document.getElementById('stampBadgeText').className = `inline-block px-5 py-1.5 rounded-full text-2xl sm:text-3xl font-display font-black tracking-widest mb-3 ${isSold ? 'bg-emerald-500 text-slate-950' : 'bg-rose-500 text-white'}`;
+            document.getElementById('stampPlayerName').textContent = p.name;
+            const winArea = document.getElementById('stampWinnerArea');
+            if (isSold && leader) {
+              winArea.classList.remove('hidden');
+              document.getElementById('stampWinnerLogo').innerHTML = logoHtml(leader, 'w-16 h-16');
+              document.getElementById('stampWinnerTeam').textContent = `${leader.name} (${leader.id})`;
+              document.getElementById('stampWinnerPrice').textContent = `${p.soldPrice} PTS`;
+              document.getElementById('stampWinnerCongrat').textContent = `🎉 ${leader.name}-এর পক্ষ থেকে অভিনন্দন!`;
+            } else {
+              winArea.classList.add('hidden');
+            }
+            overlay.classList.remove('hidden');
+          } else {
+            overlay.classList.add('hidden');
+          }
+        }
+      }
+
+      function renderBidder() {
+        const select = document.getElementById('loginTeamSelect');
+        if (select) {
+          const prevVal = select.value;
+          select.innerHTML = state.teams.map(t => `<option value="${t.id}">${t.id} — ${t.name}</option>`).join('');
+          if (prevVal && state.teams.some(t => t.id === prevVal)) select.value = prevVal;
+        }
+
+        const loginBox = document.getElementById('bidderLoginBox');
+        const consoleBox = document.getElementById('bidderConsoleBox');
+        if (!loggedInTeamId || !getTeam(loggedInTeamId)) {
+          loggedInTeamId = null;
+          loginBox.classList.remove('hidden');
+          consoleBox.classList.add('hidden');
+          return;
+        }
+        loginBox.classList.add('hidden');
+        consoleBox.classList.remove('hidden');
+
+        const team = getTeam(loggedInTeamId);
+        const q = getTeamQuota(loggedInTeamId);
+        const rem = getTeamRemaining(loggedInTeamId);
+        const totalQ = QUOTA.A + QUOTA.B + QUOTA.C;
+
+        document.getElementById('bidderTeamLogo').innerHTML = logoHtml(team, 'w-12 h-12');
+        document.getElementById('bidderTeamName').textContent = team.name;
+        document.getElementById('bidderTeamMeta').textContent = `ID: ${team.id} • স্কোয়াড: ${q.total}/${totalQ}`;
+        document.getElementById('bidderBudgetVal').textContent = rem;
+        document.getElementById('bidderQuotaA').textContent = `${q.A}/${QUOTA.A}`;
+        document.getElementById('bidderQuotaB').textContent = `${q.B}/${QUOTA.B}`;
+        document.getElementById('bidderQuotaC').textContent = `${q.C}/${QUOTA.C}`;
+
+        const p = getPlayer(state.live.playerId);
+        const leader = getTeam(state.live.leaderId);
+        const lotCard = document.getElementById('bidderLotCard');
+        const minBtn = document.getElementById('bidMinBtn');
+        const p10Btn = document.getElementById('bidPlus10Btn');
+        const p25Btn = document.getElementById('bidPlus25Btn');
+        const congBanner = document.getElementById('bidderCongratBanner');
+
+        if (!p || state.live.status !== 'bidding') {
+          lotCard.innerHTML = `<div class="py-4 text-slate-400 text-sm font-bold">এখন কোনো লাইভ বিড চলছে না। Admin শুরু করলে এখানে দেখাবে।</div>`;
+          minBtn.disabled = true; p10Btn.disabled = true; p25Btn.disabled = true;
+          minBtn.textContent = 'অপেক্ষা করুন...';
+          congBanner.classList.add('hidden');
+          return;
+        }
+
+        const nextMin = state.live.leaderId ? state.live.currentBid + MIN_INC : p.basePrice;
+        lotCard.innerHTML = `
+          <div class="w-20 h-20 mx-auto rounded-2xl overflow-hidden border border-slate-700">${playerPhotoHtml(p, 'w-full h-full', 'text-4xl')}</div>
+          <div class="flex justify-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-black border ${catBadgeClass(p.category)}">Cat ${p.category}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-800 text-slate-200">${p.role}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-900 text-amber-300">ভিত্তি: ${p.basePrice}</span>
+          </div>
+          <div class="text-2xl font-black text-white">${p.name}</div>
+          <div class="text-4xl font-display font-black text-emerald-400 tabular-nums">${state.live.leaderId ? state.live.currentBid : p.basePrice} PTS</div>
+          <div class="text-xs font-bold text-amber-300">${leader ? `বর্তমান লিড: ${leader.name} (${leader.id})` : 'প্রথম বিডের অপেক্ষা'}</div>
+        `;
+
+        if (leader) {
+          congBanner.textContent = `🎉 ${leader.name}-এর পক্ষ থেকে অভিনন্দন! (${state.live.currentBid} PTS)`;
+          congBanner.classList.remove('hidden');
+        } else {
+          congBanner.classList.add('hidden');
+        }
+
+        const next10 = state.live.leaderId ? state.live.currentBid + 10 : p.basePrice + 10;
+        const next25 = state.live.leaderId ? state.live.currentBid + 25 : p.basePrice + 25;
+        const quotaFull = q[p.category] >= QUOTA[p.category];
+
+        minBtn.textContent = state.live.leaderId ? `বিড করুন (+${MIN_INC} → ${nextMin} PTS)` : `ভিত্তি মূল্যে বিড (${nextMin} PTS)`;
+        minBtn.disabled = nextMin > rem || quotaFull;
+        p10Btn.disabled = next10 > rem || quotaFull;
+        p25Btn.disabled = next25 > rem || quotaFull;
+        p10Btn.textContent = `+10 (${next10})`;
+        p25Btn.textContent = `+25 (${next25})`;
+      }
+
+      function renderAdmin() {
+        const lockBox = document.getElementById('adminLockBox');
+        const contentBox = document.getElementById('adminContentBox');
+        if (!adminUnlocked) {
+          lockBox.classList.remove('hidden');
+          contentBox.classList.add('hidden');
+          return;
+        }
+        lockBox.classList.add('hidden');
+        contentBox.classList.remove('hidden');
+
+        const p = getPlayer(state.live.playerId);
+        const leader = getTeam(state.live.leaderId);
+        document.getElementById('adminActivePlayerInfo').textContent = p
+          ? `${p.name} (Cat ${p.category} • ভিত্তি: ${p.basePrice})`
+          : 'কোনো খেলোয়াড় সিলেক্ট নেই';
+        document.getElementById('adminCurrentBidInfo').textContent = p
+          ? `${state.live.leaderId ? state.live.currentBid : 0} PTS ${leader ? `(${leader.id})` : ''}`
+          : '0 PTS';
+
+        const nameInput = document.getElementById('adminTourneyNameInput');
+        if (nameInput && document.activeElement !== nameInput) nameInput.value = state.tournamentName || 'FAMOUS RPL-27';
+        const subInput = document.getElementById('adminTourneySubInput');
+        if (subInput && document.activeElement !== subInput) subInput.value = state.tournamentSubtitle || 'অফিসিয়াল লাইভ প্লেয়ার অকশন';
+
+        const fields = [
+          ['cfgBudget', BUDGET],
+          ['cfgMinInc', MIN_INC],
+          ['cfgAdminPin', state.adminPin || '2727'],
+          ['cfgQuotaA', QUOTA.A], ['cfgBaseA', BASE_BY_CAT.A],
+          ['cfgQuotaB', QUOTA.B], ['cfgBaseB', BASE_BY_CAT.B],
+          ['cfgQuotaC', QUOTA.C], ['cfgBaseC', BASE_BY_CAT.C]
+        ];
+        fields.forEach(([id, val]) => {
+          const el = document.getElementById(id);
+          if (el && document.activeElement !== el) el.value = val;
+        });
+
+        const countEl = document.getElementById('adminTeamCount');
+        if (countEl) countEl.textContent = state.teams.length;
+
+        const grid = document.getElementById('adminTeamLogosGrid');
+        if (grid && !grid.contains(document.activeElement)) {
+          grid.innerHTML = state.teams.map(t => `
+            <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-2.5">
+              <div class="flex items-center gap-3">
+                ${logoHtml(t, 'w-12 h-12')}
+                <div class="flex-1 min-w-0 grid grid-cols-1 gap-1.5">
+                  <input data-team-edit="name" data-team-id="${t.id}" type="text" value="${t.name}" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1 text-sm font-bold text-white focus:outline-none focus:border-emerald-500" placeholder="দলের নাম" />
+                  <div class="flex items-center gap-2 text-xs">
+                    <span class="text-slate-400 font-bold shrink-0">${t.id}</span>
+                    <input data-team-edit="pin" data-team-id="${t.id}" type="text" value="${t.pin}" class="w-20 rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-amber-300 font-bold" placeholder="PIN" />
+                    <input data-team-edit="color" data-team-id="${t.id}" type="color" value="${t.color || '#10b981'}" class="w-8 h-7 rounded bg-transparent border border-slate-700 cursor-pointer" title="দলের রঙ" />
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
+                <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-emerald-300 border border-slate-700">
+                  🖼️ লোগো আপলোড <input data-team-logo="${t.id}" type="file" accept="image/*" class="hidden team-logo-input" />
+                </label>
+                <button data-delete-team="${t.id}" class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-bold">🗑️ মুছুন</button>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+
+      function renderTeams() {
+        const countEl = document.getElementById('teamsTabCount');
+        if (countEl) countEl.textContent = state.teams.length;
+        const ruleEl = document.getElementById('teamsRuleSummary');
+        if (ruleEl) {
+          const totalQ = QUOTA.A + QUOTA.B + QUOTA.C;
+          ruleEl.textContent = `বাজেট: ${BUDGET} | কোটা: A:${QUOTA.A}, B:${QUOTA.B}, C:${QUOTA.C} (মোট ${totalQ})`;
+        }
+
+        const grid = document.getElementById('teamsGrid');
+        if (!grid) return;
+        grid.innerHTML = state.teams.map(t => {
+          const players = getTeamPlayers(t.id);
+          const rem = getTeamRemaining(t.id);
+          const q = getTeamQuota(t.id);
+          return `<div class="glass rounded-3xl border border-slate-800 p-4 flex flex-col gap-3">
+            <div class="flex items-center gap-3">
+              ${logoHtml(t, 'w-12 h-12')}
+              <div class="min-w-0 flex-1">
+                <div class="text-lg font-black text-white leading-tight truncate">${t.name}</div>
+                <div class="text-xs text-slate-400">${t.id} • বাকি বাজেট: <span class="text-emerald-400 font-bold">${rem}/${BUDGET}</span></div>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-center text-[11px] font-bold">
+              <div class="rounded-lg bg-slate-900 py-1 text-amber-300">A: ${q.A}/${QUOTA.A}</div>
+              <div class="rounded-lg bg-slate-900 py-1 text-sky-300">B: ${q.B}/${QUOTA.B}</div>
+              <div class="rounded-lg bg-slate-900 py-1 text-purple-300">C: ${q.C}/${QUOTA.C}</div>
+            </div>
+            <div class="space-y-1 max-h-40 overflow-y-auto pr-1">
+              ${players.length
+                ? players.map(p => `<div class="flex items-center justify-between text-xs bg-slate-900/70 rounded-lg px-2.5 py-1.5">
+                    <span class="truncate text-slate-200 font-medium">${p.name} <span class="text-slate-500">(${p.category})</span></span>
+                    <span class="font-bold text-emerald-400 tabular-nums">${p.soldPrice}</span>
+                  </div>`).join('')
+                : `<div class="text-xs text-slate-500 text-center py-3">এখনো কোনো খেলোয়াড় নেই</div>`}
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      function renderPlayers() {
+        const qText = (document.getElementById('playerSearchInput')?.value || '').trim().toLowerCase();
+        const cat = document.getElementById('playerFilterCat')?.value || 'ALL';
+        const role = document.getElementById('playerFilterRole')?.value || 'ALL';
+        const st = document.getElementById('playerFilterStatus')?.value || 'ALL';
+
+        const filtered = state.players.filter(p => {
+          if (qText && !p.name.toLowerCase().includes(qText) && !p.id.toLowerCase().includes(qText)) return false;
+          if (cat !== 'ALL' && p.category !== cat) return false;
+          if (role !== 'ALL' && p.role !== role) return false;
+          if (st !== 'ALL' && p.status !== st) return false;
+          return true;
+        });
+
+        const countEl = document.getElementById('playerCountLabel');
+        if (countEl) countEl.textContent = filtered.length;
+
+        const tbody = document.getElementById('playersTableBody');
+        if (!tbody) return;
+
+        tbody.innerHTML = filtered.map(p => {
+          const buyer = p.soldTo ? getTeam(p.soldTo) : null;
+          let statusHtml = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300">Available</span>`;
+          if (p.status === 'sold') {
+            statusHtml = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300">Sold → ${buyer ? buyer.id : p.soldTo} (${p.soldPrice})</span>`;
+          } else if (p.status === 'unsold') {
+            statusHtml = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300">Unsold</span>`;
+          }
+
+          return `<tr class="hover:bg-slate-800/40 transition">
+            <td class="px-4 py-3 font-bold text-white">
+              <div class="flex items-center gap-2.5">
+                ${playerPhotoHtml(p, 'w-9 h-9 shrink-0', 'text-base')}
+                <div>${p.name} <span class="text-[11px] text-slate-500 font-normal">(${p.id})</span></div>
+              </div>
+            </td>
+            <td class="px-3 py-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-black border ${catBadgeClass(p.category)}">${p.category}</span></td>
+            <td class="px-3 py-3 text-slate-300">${p.role}</td>
+            <td class="px-3 py-3 font-bold text-amber-300 tabular-nums">${p.basePrice}</td>
+            <td class="px-3 py-3">${statusHtml}</td>
+            <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
+              <button data-start="${p.id}" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 font-bold text-xs">Start</button>
+              <button data-edit="${p.id}" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold text-xs">Edit</button>
+              <button data-del="${p.id}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-bold text-xs">Delete</button>
+            </td>
+          </tr>`;
+        }).join('');
+      }
+
+      function renderAll() {
+        syncConfigFromState();
+        renderTourneyBranding();
+        renderLiveStage();
+        renderBidder();
+        renderAdmin();
+        renderTeams();
+        renderPlayers();
+      }
+
+      // ==================== TAB SWITCHING ====================
+      function switchTab(tabId) {
+        document.querySelectorAll('.tab-panel').forEach(sec => sec.classList.add('hidden'));
+        const target = document.getElementById(`tab-${tabId}`);
+        if (target) target.classList.remove('hidden');
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const isAct = btn.dataset.tab === tabId;
+          btn.className = isAct
+            ? 'tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20'
+            : 'tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-300 hover:bg-slate-800';
+        });
+        renderAll();
+      }
+
+      // ==================== MODAL HANDLERS ====================
+      function openPlayerModal(playerId = null) {
+        const modal = document.getElementById('playerModal');
+        const title = document.getElementById('playerModalTitle');
+        const idInput = document.getElementById('editPlayerId');
+        const nameInput = document.getElementById('inputPlayerName');
+        const catInput = document.getElementById('inputPlayerCat');
+        const roleInput = document.getElementById('inputPlayerRole');
+        const baseInput = document.getElementById('inputPlayerBase');
+        const photoDataInput = document.getElementById('inputPlayerPhotoData');
+        const photoPreview = document.getElementById('playerPhotoPreview');
+        const photoFileInput = document.getElementById('inputPlayerPhoto');
+        if (photoFileInput) photoFileInput.value = '';
+
+        if (playerId) {
+          const p = getPlayer(playerId);
+          if (!p) return;
+          title.textContent = `খেলোয়াড় সম্পাদনা (${p.id})`;
+          idInput.value = p.id;
+          nameInput.value = p.name;
+          catInput.value = p.category;
+          roleInput.value = p.role;
+          baseInput.value = p.basePrice;
+          if (photoDataInput) photoDataInput.value = p.photo || '';
+          if (photoPreview) photoPreview.innerHTML = p.photo ? `<img src="${p.photo}" alt="${p.name}" class="w-full h-full object-cover" />` : '👤';
+        } else {
+          title.textContent = 'নতুন খেলোয়াড় যোগ করুন';
+          idInput.value = '';
+          nameInput.value = '';
+          catInput.value = 'C';
+          roleInput.value = 'Midfielder';
+          baseInput.value = BASE_BY_CAT.C;
+          if (photoDataInput) photoDataInput.value = '';
+          if (photoPreview) photoPreview.innerHTML = '👤';
+        }
+        modal.classList.remove('hidden');
+      }
+
+      function closePlayerModal() {
+        document.getElementById('playerModal')?.classList.add('hidden');
+      }
+
+      function bind(id, event, handler) {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener(event, handler);
+      }
+
+      // ==================== EVENT BINDINGS ====================
+      document.addEventListener('DOMContentLoaded', () => {
+        // Tabs
+        document.getElementById('mainTabs')?.addEventListener('click', (e) => {
+          const btn = e.target.closest('.tab-btn');
+          if (btn && btn.dataset.tab) switchTab(btn.dataset.tab);
+        });
+
+        // Live Stage controls
+        bind('toggleSpeakerBtn', 'click', () => {
+          speakerOn = !speakerOn;
+          const btn = document.getElementById('toggleSpeakerBtn');
+          if (btn) {
+            btn.textContent = speakerOn ? '🔊 স্পিকার: চালু' : '🔇 স্পিকার: বন্ধ';
+            btn.className = speakerOn
+              ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 transition'
+              : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-400 transition';
+          }
+          toast(speakerOn ? 'ভয়েস ঘোষণা চালু হয়েছে!' : 'ভয়েস ঘোষণা বন্ধ করা হয়েছে।', 'info');
+        });
+
+        bind('openFbLiveBtn', 'click', () => {
+          const input = document.getElementById('fbLiveUrlInput');
+          if (input) input.value = state.fbLiveUrl || '';
+          document.getElementById('fbLiveModal')?.classList.remove('hidden');
+        });
+        bind('closeFbModalBtn', 'click', () => document.getElementById('fbLiveModal')?.classList.add('hidden'));
+        bind('saveFbLiveUrlBtn', 'click', () => {
+          state.fbLiveUrl = (document.getElementById('fbLiveUrlInput')?.value || '').trim();
+          saveState();
+          toast('Facebook Live URL সেভ হয়েছে!', 'success');
+        });
+        bind('openFbExternalBtn', 'click', () => {
+          const url = (document.getElementById('fbLiveUrlInput')?.value || state.fbLiveUrl || '').trim();
+          if (url) window.open(url, '_blank', 'noopener');
+          else toast('প্রথমে একটি Facebook Live URL দিন।', 'error');
+        });
+
+        bind('toggleChromaBtn', 'click', () => {
+          document.getElementById('broadcastStage')?.classList.toggle('chroma-bg');
+        });
+        bind('fullscreenStageBtn', 'click', () => {
+          const stage = document.getElementById('broadcastStage');
+          if (!stage) return;
+          if (!document.fullscreenElement) stage.requestFullscreen?.().catch(() => {});
+          else document.exitFullscreen?.().catch(() => {});
+        });
+        bind('closeStampBtn', 'click', () => {
+          if (state.live.status === 'sold' || state.live.status === 'unsold') {
+            state.live.status = 'idle';
+            state.live.playerId = null;
+            state.live.leaderId = null;
+            state.live.currentBid = 0;
+            state.live.history = [];
+            saveState();
+          }
+        });
+
+        // Bidder Login & Actions
+        bind('bidderLoginForm', 'submit', (e) => {
+          e.preventDefault();
+          const teamId = document.getElementById('loginTeamSelect').value;
+          const pin = document.getElementById('loginPinInput').value.trim();
+          const t = getTeam(teamId);
+          const err = document.getElementById('loginErrorText');
+          if (t && t.pin === pin) {
+            loggedInTeamId = teamId;
+            err.classList.add('hidden');
+            document.getElementById('loginPinInput').value = '';
+            renderBidder();
+            toast(`${t.name}-এ সফলভাবে লগইন হয়েছে!`, 'success');
+          } else {
+            err.textContent = 'ভুল PIN! সঠিক PIN দিন।';
+            err.classList.remove('hidden');
+          }
+        });
+        bind('bidderLogoutBtn', 'click', () => { loggedInTeamId = null; renderBidder(); });
+        bind('bidMinBtn', 'click', () => {
+          if (!loggedInTeamId) return;
+          const p = getPlayer(state.live.playerId);
+          if (!p) return;
+          placeBid(loggedInTeamId, state.live.leaderId ? state.live.currentBid + MIN_INC : p.basePrice);
+        });
+        bind('bidPlus10Btn', 'click', () => {
+          if (!loggedInTeamId) return;
+          const p = getPlayer(state.live.playerId);
+          if (!p) return;
+          placeBid(loggedInTeamId, state.live.leaderId ? state.live.currentBid + 10 : p.basePrice + 10);
+        });
+        bind('bidPlus25Btn', 'click', () => {
+          if (!loggedInTeamId) return;
+          const p = getPlayer(state.live.playerId);
+          if (!p) return;
+          placeBid(loggedInTeamId, state.live.leaderId ? state.live.currentBid + 25 : p.basePrice + 25);
+        });
+
+        // Admin Unlock & Live Controls
+        bind('adminUnlockBtn', 'click', () => {
+          const pin = document.getElementById('adminPinInput').value.trim();
+          const err = document.getElementById('adminPinErr');
+          if (pin === (state.adminPin || '2727')) {
+            adminUnlocked = true;
+            err.classList.add('hidden');
+            document.getElementById('adminPinInput').value = '';
+            renderAdmin();
+            toast('Admin Console আনলক হয়েছে!', 'success');
+          } else {
+            err.classList.remove('hidden');
+          }
+        });
+        bind('adminLockBtn', 'click', () => { adminUnlocked = false; renderAdmin(); });
+        bind('adminDrawNextBtn', 'click', () => {
+          const avail = state.players.filter(p => p.status === 'available');
+          if (!avail.length) { toast('আর কোনো Available খেলোয়াড় বাকি নেই।', 'info'); return; }
+          startLot(avail[Math.floor(Math.random() * avail.length)].id);
+        });
+        bind('adminUndoBidBtn', 'click', undoLastBid);
+        bind('adminSoldBtn', 'click', markSold);
+        bind('adminUnsoldBtn', 'click', markUnsold);
+        bind('resetAuctionBtn', 'click', () => {
+          state = makeInitialState();
+          syncConfigFromState();
+          saveState();
+          toast('অকশন সম্পূর্ণ রিসেট করা হয়েছে!', 'info');
+        });
+
+        // Tournament Info Save
+        bind('saveTourneyInfoBtn', 'click', () => {
+          const n = (document.getElementById('adminTourneyNameInput')?.value || '').trim();
+          const s = (document.getElementById('adminTourneySubInput')?.value || '').trim();
+          if (n) state.tournamentName = n;
+          if (s) state.tournamentSubtitle = s;
+          saveState();
+          toast('টুর্নামেন্টের তথ্য আপডেট হয়েছে!', 'success');
+        });
+
+        // A to Z Rules Save
+        bind('saveRulesBtn', 'click', () => {
+          state.config = {
+            budget: Math.max(10, Number(document.getElementById('cfgBudget')?.value) || 200),
+            minInc: Math.max(1, Number(document.getElementById('cfgMinInc')?.value) || 5),
+            quota: {
+              A: Math.max(0, Number(document.getElementById('cfgQuotaA')?.value) || 0),
+              B: Math.max(0, Number(document.getElementById('cfgQuotaB')?.value) || 0),
+              C: Math.max(0, Number(document.getElementById('cfgQuotaC')?.value) || 0)
+            },
+            baseByCat: {
+              A: Math.max(1, Number(document.getElementById('cfgBaseA')?.value) || 40),
+              B: Math.max(1, Number(document.getElementById('cfgBaseB')?.value) || 25),
+              C: Math.max(1, Number(document.getElementById('cfgBaseC')?.value) || 15)
+            }
+          };
+          const newPin = (document.getElementById('cfgAdminPin')?.value || '').trim();
+          if (newPin) state.adminPin = newPin;
+          syncConfigFromState();
+          saveState();
+          toast('A to Z রুলস, বাজেট, কোটা ও PIN সেভ হয়েছে!', 'success');
+        });
+
+        // Backup Export / Import
+        bind('exportDataBtn', 'click', () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${(state.tournamentName || 'auction').replace(/\s+/g, '_')}_backup.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          toast('ব্যাকআপ ফাইল ডাউনলোড হয়েছে!', 'success');
+        });
+
+        bind('importDataInput', 'change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(reader.result);
+              if (parsed && Array.isArray(parsed.teams) && Array.isArray(parsed.players)) {
+                state = parsed;
+                syncConfigFromState();
+                saveState();
+                toast('ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!', 'success');
+              } else {
+                toast('সঠিক ব্যাকআপ ফাইল নয়।', 'error');
+              }
+            } catch (_) {
+              toast('ফাইলটি পড়তে সমস্যা হয়েছে।', 'error');
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        // Tournament Logo Upload
+        bind('tourneyLogoUpload', 'change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          compressImageToDataUrl(file, (url) => {
+            state.tournamentLogo = url;
+            saveState();
+            toast('টুর্নামেন্ট লোগো কম্প্রেস ও সেভ হয়েছে!', 'success');
+          });
+        });
+
+        // Dynamic Team Add / Edit / Delete / Logo Upload
+        bind('addTeamBtn', 'click', () => {
+          const nextIdx = state.teams.length + 1;
+          const id = `T${String(nextIdx).padStart(2, '0')}`;
+          const pin = String(1000 + nextIdx);
+          state.teams.push({
+            id,
+            pin,
+            name: `নতুন দল ${nextIdx}`,
+            color: '#10b981',
+            logo: ''
+          });
+          saveState();
+          toast(`${id} যুক্ত হয়েছে! (PIN: ${pin})`, 'success');
+        });
+
+        const adminTeamsGrid = document.getElementById('adminTeamLogosGrid');
+        adminTeamsGrid?.addEventListener('change', (e) => {
+          const logoInput = e.target.closest('.team-logo-input');
+          if (logoInput) {
+            const file = logoInput.files?.[0];
+            const t = getTeam(logoInput.dataset.teamLogo);
+            if (!file || !t) return;
+            compressImageToDataUrl(file, (url) => {
+              t.logo = url;
+              saveState();
+              toast(`${t.name}-এর লোগো কম্প্রেস ও সেভ হয়েছে!`, 'success');
+            });
+            return;
+          }
+          const editInput = e.target.closest('[data-team-edit]');
+          if (editInput) {
+            const t = getTeam(editInput.dataset.teamId);
+            if (!t) return;
+            const field = editInput.dataset.teamEdit;
+            t[field] = editInput.value.trim() || t[field];
+            saveState();
+            toast(`${t.id}-এর তথ্য আপডেট হয়েছে!`, 'success');
+          }
+        });
+
+        adminTeamsGrid?.addEventListener('click', (e) => {
+          const delBtn = e.target.closest('[data-delete-team]');
+          if (!delBtn) return;
+          const id = delBtn.dataset.deleteTeam;
+          state.teams = state.teams.filter(t => t.id !== id);
+          if (loggedInTeamId === id) loggedInTeamId = null;
+          if (state.live.leaderId === id) {
+            state.live.leaderId = null;
+            state.live.currentBid = 0;
+          }
+          saveState();
+          toast(`দল ${id} মুছে ফেলা হয়েছে।`, 'info');
+        });
+
+        // Player Search & Filters
+        bind('playerSearchInput', 'input', renderPlayers);
+        bind('playerFilterCat', 'change', renderPlayers);
+        bind('playerFilterRole', 'change', renderPlayers);
+        bind('playerFilterStatus', 'change', renderPlayers);
+
+        // Add/Edit Player Modal
+        bind('openAddPlayerBtn', 'click', () => openPlayerModal(null));
+        bind('closePlayerModalBtn', 'click', closePlayerModal);
+        bind('cancelPlayerModalBtn', 'click', closePlayerModal);
+        bind('inputPlayerCat', 'change', (e) => {
+          document.getElementById('inputPlayerBase').value = BASE_BY_CAT[e.target.value] || 15;
+        });
+
+        bind('inputPlayerPhoto', 'change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          compressImageToDataUrl(file, (url) => {
+            const dataInput = document.getElementById('inputPlayerPhotoData');
+            const preview = document.getElementById('playerPhotoPreview');
+            if (dataInput) dataInput.value = url;
+            if (preview) preview.innerHTML = `<img src="${url}" alt="Preview" class="w-full h-full object-cover" />`;
+          });
+        });
+
+        bind('removePlayerPhotoBtn', 'click', () => {
+          const dataInput = document.getElementById('inputPlayerPhotoData');
+          const preview = document.getElementById('playerPhotoPreview');
+          const fileInput = document.getElementById('inputPlayerPhoto');
+          if (dataInput) dataInput.value = '';
+          if (fileInput) fileInput.value = '';
+          if (preview) preview.innerHTML = '👤';
+        });
+
+        bind('playerForm', 'submit', (e) => {
+          e.preventDefault();
+          const editId = document.getElementById('editPlayerId').value;
+          const name = document.getElementById('inputPlayerName').value.trim();
+          const category = document.getElementById('inputPlayerCat').value;
+          const role = document.getElementById('inputPlayerRole').value;
+          const basePrice = Math.max(1, Number(document.getElementById('inputPlayerBase').value) || BASE_BY_CAT[category]);
+          const photo = document.getElementById('inputPlayerPhotoData')?.value || '';
+
+          if (editId) {
+            const p = getPlayer(editId);
+            if (p) {
+              p.name = name;
+              p.category = category;
+              p.role = role;
+              p.basePrice = basePrice;
+              p.photo = photo;
+              toast(`${p.name}-এর তথ্য ও ছবি আপডেট হয়েছে!`, 'success');
+            }
+          } else {
+            const nextNum = state.players.length + 1;
+            const newId = `P${String(nextNum).padStart(3, '0')}`;
+            state.players.unshift({
+              id: newId, name, category, role, basePrice, photo,
+              status: 'available', soldTo: null, soldPrice: 0
+            });
+            toast(`${name} তালিকাভুক্ত হয়েছে!`, 'success');
+          }
+          closePlayerModal();
+          saveState();
+        });
+
+        // Players Table Actions
+        document.getElementById('playersTableBody')?.addEventListener('click', (e) => {
+          const btnStart = e.target.closest('[data-start]');
+          if (btnStart) {
+            startLot(btnStart.dataset.start);
+            switchTab('live');
+            return;
+          }
+          const btnEdit = e.target.closest('[data-edit]');
+          if (btnEdit) {
+            openPlayerModal(btnEdit.dataset.edit);
+            return;
+          }
+          const btnDel = e.target.closest('[data-del]');
+          if (btnDel) {
+            const id = btnDel.dataset.del;
+            state.players = state.players.filter(p => p.id !== id);
+            if (state.live.playerId === id) {
+              state.live.playerId = null;
+              state.live.status = 'idle';
+            }
+            saveState();
+            toast('খেলোয়াড় মুছে ফেলা হয়েছে।', 'info');
+          }
+        });
+
+        // Initial render
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>
